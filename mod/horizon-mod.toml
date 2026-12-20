@@ -1,0 +1,19 @@
+id = "authme"
+name = "AuthMe"
+version = "0.5.1"
+description = "Server access by whitelist + per-player key + device binding. An admin issues each player a key (/authme issue <nick>) and ships it in the modpack as config/horizon-auth.key; the client sends it with a hash of a device secret kept outside the game folder, and the first device that joins is bound to the key. Players not on the list, with a wrong key or from another device are kicked. Install on the server and in the modpack (both sides)."
+authors = ["roman25565"]
+license = "GPL-3.0-only"
+api = "0.2"
+# Both: the server checks, the client sends its key. On an integrated server (single player,
+# a LAN host) the server half stays off (it only runs where server.properties is).
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "11cd4438f756aa5ed1fb90802dfde0cf7a9e38be"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+# No [[native.mixin]] / [[native.module]]: only mod_api hooks, one payload (authme:hello) and
+# host calls. See PORT-NOTES.md.

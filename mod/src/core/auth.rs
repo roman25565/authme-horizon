@@ -56,11 +56,31 @@ pub struct Job {
 
 #[derive(Debug)]
 pub enum JobKind {
-    Login { name: String, password: String, stored: String },
-    Register { name: String, password: String },
-    ChangePassword { name: String, old: String, new: String, stored: String },
-    Unregister { name: String, password: String, stored: String },
-    AdminSet { name: String, password: String, register: bool },
+    Login {
+        name: String,
+        password: String,
+        stored: String,
+    },
+    Register {
+        name: String,
+        password: String,
+    },
+    ChangePassword {
+        name: String,
+        old: String,
+        new: String,
+        stored: String,
+    },
+    Unregister {
+        name: String,
+        password: String,
+        stored: String,
+    },
+    AdminSet {
+        name: String,
+        password: String,
+        register: bool,
+    },
 }
 
 /// A finished [`Job`].
@@ -72,44 +92,95 @@ pub struct Done {
 
 #[derive(Debug)]
 pub enum DoneKind {
-    Login { name: String, ok: bool, stored: String, rehash: Option<String> },
-    Register { name: String, hash: Result<String, String> },
-    ChangePassword { name: String, ok: bool, stored: String, hash: Option<Result<String, String>> },
-    Unregister { name: String, ok: bool, stored: String },
-    AdminSet { name: String, register: bool, hash: Result<String, String> },
+    Login {
+        name: String,
+        ok: bool,
+        stored: String,
+        rehash: Option<String>,
+    },
+    Register {
+        name: String,
+        hash: Result<String, String>,
+    },
+    ChangePassword {
+        name: String,
+        ok: bool,
+        stored: String,
+        hash: Option<Result<String, String>>,
+    },
+    Unregister {
+        name: String,
+        ok: bool,
+        stored: String,
+    },
+    AdminSet {
+        name: String,
+        register: bool,
+        hash: Result<String, String>,
+    },
 }
 
 /// Runs `job`: on a worker thread in the game, inline in tests.
 pub fn run(job: Job) -> Done {
     let cost = job.cost;
     let kind = match job.kind {
-        JobKind::Login { name, password, stored } => {
+        JobKind::Login {
+            name,
+            password,
+            stored,
+        } => {
             let v = hash::verify(&password, &stored, cost);
             let rehash = (v.ok && v.needs_rehash)
                 .then(|| hash::hash(&password, cost).ok())
                 .flatten();
-            DoneKind::Login { name, ok: v.ok, stored, rehash }
+            DoneKind::Login {
+                name,
+                ok: v.ok,
+                stored,
+                rehash,
+            }
         }
         JobKind::Register { name, password } => DoneKind::Register {
             name,
             hash: hash::hash(&password, cost),
         },
-        JobKind::ChangePassword { name, old, new, stored } => {
+        JobKind::ChangePassword {
+            name,
+            old,
+            new,
+            stored,
+        } => {
             let ok = hash::verify(&old, &stored, cost).ok;
             let hash = ok.then(|| hash::hash(&new, cost));
-            DoneKind::ChangePassword { name, ok, stored, hash }
+            DoneKind::ChangePassword {
+                name,
+                ok,
+                stored,
+                hash,
+            }
         }
-        JobKind::Unregister { name, password, stored } => {
+        JobKind::Unregister {
+            name,
+            password,
+            stored,
+        } => {
             let ok = hash::verify(&password, &stored, cost).ok;
             DoneKind::Unregister { name, ok, stored }
         }
-        JobKind::AdminSet { name, password, register } => DoneKind::AdminSet {
+        JobKind::AdminSet {
+            name,
+            password,
+            register,
+        } => DoneKind::AdminSet {
             name,
             register,
             hash: hash::hash(&password, cost),
         },
     };
-    Done { actor: job.actor, kind }
+    Done {
+        actor: job.actor,
+        kind,
+    }
 }
 
 #[derive(Debug)]
@@ -165,7 +236,8 @@ pub fn safe_name(name: &str) -> bool {
 fn safe_dimension(d: &str) -> bool {
     !d.is_empty()
         && d.len() <= 128
-        && d.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "_:./-".contains(c))
+        && d.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "_:./-".contains(c))
 }
 
 fn mode_name(mode: i32) -> &'static str {
@@ -222,7 +294,10 @@ impl Auth {
             Err(_) => {
                 let _ = std::fs::create_dir_all(&self.dir);
                 if let Err(e) = std::fs::write(&config_path, self.config.to_toml()) {
-                    out.push(Effect::Console(format!("[AuthMe] {}: {e}", config_path.display())));
+                    out.push(Effect::Console(format!(
+                        "[AuthMe] {}: {e}",
+                        config_path.display()
+                    )));
                 }
             }
         }
@@ -264,7 +339,9 @@ impl Auth {
 
     fn save_accounts(&mut self, out: &mut Vec<Effect>) -> bool {
         if self.broken.is_some() {
-            out.push(Effect::Console("[AuthMe] accounts not saved: the file could not be read".into()));
+            out.push(Effect::Console(
+                "[AuthMe] accounts not saved: the file could not be read".into(),
+            ));
             return false;
         }
         match store::save(&self.dir.join("accounts.json"), &self.accounts) {
@@ -289,7 +366,11 @@ impl Auth {
 
     /// The players logged in now (for the chat and drop gate).
     pub fn authed_uuids(&self) -> Vec<u128> {
-        self.sessions.iter().filter(|(_, s)| s.authed).map(|(u, _)| *u).collect()
+        self.sessions
+            .iter()
+            .filter(|(_, s)| s.authed)
+            .map(|(u, _)| *u)
+            .collect()
     }
 
     /// Whether the entity with this network id is a player not yet logged in.
@@ -306,12 +387,19 @@ impl Auth {
     /// Before a player is placed: `Err(reason)` refuses them.
     pub fn check_login(&self, name: &str) -> Result<(), String> {
         let c = &self.config;
-        if !name.chars().all(|ch| c.allowed_nickname_characters.contains(ch)) || !safe_name(name) {
+        if !name
+            .chars()
+            .all(|ch| c.allowed_nickname_characters.contains(ch))
+            || !safe_name(name)
+        {
             return Err(self.ta(Msg::NameCharacters, &[("valid", "a-z A-Z 0-9 _")]));
         }
         let len = name.chars().count();
         if len < c.min_nickname_length || len > c.max_nickname_length {
-            let (min, max) = (c.min_nickname_length.to_string(), c.max_nickname_length.to_string());
+            let (min, max) = (
+                c.min_nickname_length.to_string(),
+                c.max_nickname_length.to_string(),
+            );
             return Err(self.ta(Msg::NameLength, &[("min", &min), ("max", &max)]));
         }
         if c.prevent_other_case
@@ -354,7 +442,11 @@ impl Auth {
         if registered && self.resume_session(uuid, name, &mut out) {
             return out;
         }
-        let msg = if registered { Msg::LoginRequest } else { Msg::RegisterRequest };
+        let msg = if registered {
+            Msg::LoginRequest
+        } else {
+            Msg::RegisterRequest
+        };
         out.push(Effect::Tell(uuid, self.t(msg), Tone::Info));
         out
     }
@@ -403,8 +495,9 @@ impl Auth {
         a.last_login = Some(now);
         self.save_accounts(out);
         self.authenticate(uuid, out);
-        out.push(Effect::Tell(uuid, self.t(Msg::SessionResumed), Tone::Good));
-        out.push(Effect::Console(format!("[AuthMe] {name} logged in by session from {ip}")));
+        out.push(Effect::Console(format!(
+            "[AuthMe] {name} logged in by session from {ip}"
+        )));
         true
     }
 
@@ -420,11 +513,16 @@ impl Auth {
             return;
         }
         if let Some(mode) = self.limbo.game_modes.remove(&uuid_key(uuid)) {
-            out.push(Effect::Command(format!("gamemode {} {name}", mode_name(mode))));
+            out.push(Effect::Command(format!(
+                "gamemode {} {name}",
+                mode_name(mode)
+            )));
             self.save_limbo(out);
         }
         if self.config.apply_blindness {
-            out.push(Effect::Command(format!("effect clear {name} minecraft:blindness")));
+            out.push(Effect::Command(format!(
+                "effect clear {name} minecraft:blindness"
+            )));
         }
     }
 
@@ -491,7 +589,8 @@ impl Auth {
         if self.is_authed(uuid) {
             return true;
         }
-        self.deferred.push(Effect::Tell(uuid, self.t(Msg::DeniedChat), Tone::Bad));
+        self.deferred
+            .push(Effect::Tell(uuid, self.t(Msg::DeniedChat), Tone::Bad));
         false
     }
 
@@ -501,10 +600,15 @@ impl Auth {
         if len < c.min_password_length || len > c.max_password_length {
             return Err(Msg::PasswordLength);
         }
-        if password.chars().any(|ch| ch.is_whitespace() || ch.is_control()) {
+        if password
+            .chars()
+            .any(|ch| ch.is_whitespace() || ch.is_control())
+        {
             return Err(Msg::PasswordCharacters);
         }
-        if password.eq_ignore_ascii_case(name) || password.to_lowercase().contains(&name.to_lowercase()) {
+        if password.eq_ignore_ascii_case(name)
+            || password.to_lowercase().contains(&name.to_lowercase())
+        {
             return Err(Msg::PasswordName);
         }
         let lower = password.to_lowercase();
@@ -519,7 +623,11 @@ impl Auth {
             self.config.min_password_length.to_string(),
             self.config.max_password_length.to_string(),
         );
-        Effect::Tell(uuid, self.ta(msg, &[("min", &min), ("max", &max)]), Tone::Bad)
+        Effect::Tell(
+            uuid,
+            self.ta(msg, &[("min", &min), ("max", &max)]),
+            Tone::Bad,
+        )
     }
 
     fn start(&mut self, actor: Option<u128>, kind: JobKind) {
@@ -558,14 +666,22 @@ impl Auth {
         let stored = account.hash.clone();
         self.start(
             Some(uuid),
-            JobKind::Login { name: name.to_owned(), password: (*password).to_owned(), stored },
+            JobKind::Login {
+                name: name.to_owned(),
+                password: (*password).to_owned(),
+                stored,
+            },
         );
         Vec::new()
     }
 
     fn register(&mut self, uuid: u128, name: &str, args: &[&str]) -> Vec<Effect> {
         if self.registered(name) {
-            let msg = if self.is_authed(uuid) { Msg::AlreadyLoggedIn } else { Msg::NameTaken };
+            let msg = if self.is_authed(uuid) {
+                Msg::AlreadyLoggedIn
+            } else {
+                Msg::NameTaken
+            };
             return vec![Effect::Tell(uuid, self.t(msg), Tone::Bad)];
         }
         if self.busy(uuid) {
@@ -585,7 +701,10 @@ impl Auth {
         }
         self.start(
             Some(uuid),
-            JobKind::Register { name: name.to_owned(), password: (*password).to_owned() },
+            JobKind::Register {
+                name: name.to_owned(),
+                password: (*password).to_owned(),
+            },
         );
         Vec::new()
     }
@@ -602,7 +721,11 @@ impl Auth {
         }
         self.unauthenticate(uuid);
         let mut out = Vec::new();
-        let name = self.sessions.get(&uuid).map(|s| s.name.clone()).unwrap_or_default();
+        let name = self
+            .sessions
+            .get(&uuid)
+            .map(|s| s.name.clone())
+            .unwrap_or_default();
         if let Some(a) = self.accounts.get_mut(&name)
             && a.last_ip.take().is_some()
         {
@@ -626,7 +749,11 @@ impl Auth {
             return vec![Effect::Tell(uuid, self.t(Msg::NotRegistered), Tone::Bad)];
         };
         let [old, new] = args else {
-            return vec![Effect::Tell(uuid, self.t(Msg::ChangePasswordUsage), Tone::Bad)];
+            return vec![Effect::Tell(
+                uuid,
+                self.t(Msg::ChangePasswordUsage),
+                Tone::Bad,
+            )];
         };
         let stored = account.hash.clone();
         if let Err(msg) = self.check_password(name, new) {
@@ -660,7 +787,11 @@ impl Auth {
         let stored = account.hash.clone();
         self.start(
             Some(uuid),
-            JobKind::Unregister { name: name.to_owned(), password: (*password).to_owned(), stored },
+            JobKind::Unregister {
+                name: name.to_owned(),
+                password: (*password).to_owned(),
+                stored,
+            },
         );
         Vec::new()
     }
@@ -704,7 +835,12 @@ impl Auth {
         }
         let mut out = Vec::new();
         match done.kind {
-            DoneKind::Login { name, ok, stored, rehash } => {
+            DoneKind::Login {
+                name,
+                ok,
+                stored,
+                rehash,
+            } => {
                 let Some(uuid) = actor else { return out };
                 if !self.sessions.contains_key(&uuid) {
                     return out;
@@ -730,7 +866,9 @@ impl Auth {
                     let s = self.sessions.get_mut(&uuid).expect("checked");
                     s.attempts += 1;
                     let attempts = s.attempts;
-                    out.push(Effect::Console(format!("[AuthMe] {name} used a wrong password")));
+                    out.push(Effect::Console(format!(
+                        "[AuthMe] {name} used a wrong password"
+                    )));
                     if max > 0 && attempts >= max {
                         let reason = self.t(Msg::TooManyAttempts);
                         out.extend(self.kick(uuid, &reason));
@@ -778,10 +916,17 @@ impl Auth {
                 }
                 out.push(Effect::Console(format!("[AuthMe] {name} registered")));
                 if self.config.broadcast_registration {
-                    out.push(Effect::Broadcast(self.ta(Msg::PlayerRegistered, &[("name", &name)])));
+                    out.push(Effect::Broadcast(
+                        self.ta(Msg::PlayerRegistered, &[("name", &name)]),
+                    ));
                 }
             }
-            DoneKind::ChangePassword { name, ok, stored, hash } => {
+            DoneKind::ChangePassword {
+                name,
+                ok,
+                stored,
+                hash,
+            } => {
                 let current = self.accounts.get(&name).map(|a| a.hash.clone());
                 match hash {
                     Some(Ok(h)) if ok && current.as_deref() == Some(stored.as_str()) => {
@@ -790,7 +935,9 @@ impl Auth {
                         }
                         if self.save_accounts(&mut out) {
                             out.push(self.reply(actor, self.t(Msg::PasswordChanged), Tone::Good));
-                            out.push(Effect::Console(format!("[AuthMe] {name} changed their password")));
+                            out.push(Effect::Console(format!(
+                                "[AuthMe] {name} changed their password"
+                            )));
                         } else {
                             out.push(self.reply(actor, self.t(Msg::Error), Tone::Bad));
                         }
@@ -823,7 +970,11 @@ impl Auth {
                     out.push(self.reply(actor, self.t(Msg::WrongPassword), Tone::Bad));
                 }
             }
-            DoneKind::AdminSet { name, register, hash } => {
+            DoneKind::AdminSet {
+                name,
+                register,
+                hash,
+            } => {
                 let hash = match hash {
                     Ok(h) => h,
                     Err(e) => {
@@ -868,13 +1019,21 @@ impl Auth {
                 out.push(self.reply(actor, line, Tone::Good));
                 out.push(Effect::Console(format!(
                     "[AuthMe] {} {name}'s account",
-                    if register { "an admin registered" } else { "an admin changed the password of" }
+                    if register {
+                        "an admin registered"
+                    } else {
+                        "an admin changed the password of"
+                    }
                 )));
                 // Someone playing unregistered under that name must now log in (AuthMe does
                 // the same on an admin registration).
                 if register && let Some(uuid) = self.online_uuid(&name) {
                     self.unauthenticate(uuid);
-                    out.push(Effect::Tell(uuid, self.t(Msg::LoggedOutByAdmin), Tone::Info));
+                    out.push(Effect::Tell(
+                        uuid,
+                        self.t(Msg::LoggedOutByAdmin),
+                        Tone::Info,
+                    ));
                 }
             }
         }
@@ -986,9 +1145,15 @@ impl Auth {
                     )));
                 }
             }
-            let msg = if registered { Msg::LoginRequest } else { Msg::RegisterRequest };
+            let msg = if registered {
+                Msg::LoginRequest
+            } else {
+                Msg::RegisterRequest
+            };
             if c.message_interval_secs > 0
-                && s.last_reminder.is_none_or(|t| now_ms.saturating_sub(t) >= u64::from(c.message_interval_secs) * 1000)
+                && s.last_reminder.is_none_or(|t| {
+                    now_ms.saturating_sub(t) >= u64::from(c.message_interval_secs) * 1000
+                })
             {
                 s.last_reminder = Some(now_ms);
                 let line = self.lang.text(msg, &[]);
@@ -1012,8 +1177,13 @@ impl Auth {
     /// `/authme ...` from an operator (`actor`) or the console (`None`), `args` after `authme`.
     pub fn admin(&mut self, actor: Option<u128>, args: &[&str]) -> Vec<Effect> {
         let uk = self.uk();
-        let say = |s: &Self, ukr: String, en: String, tone: Tone| s.reply(actor, if uk { ukr } else { en }, tone);
-        let sub = args.first().map(|s| s.to_ascii_lowercase()).unwrap_or_default();
+        let say = |s: &Self, ukr: String, en: String, tone: Tone| {
+            s.reply(actor, if uk { ukr } else { en }, tone)
+        };
+        let sub = args
+            .first()
+            .map(|s| s.to_ascii_lowercase())
+            .unwrap_or_default();
         match (sub.as_str(), &args[1.min(args.len())..]) {
             ("register" | "reg", [name, password]) => {
                 if !safe_name(name) {
@@ -1169,7 +1339,11 @@ pub fn format_time(secs: u64) -> String {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = if m <= 2 { y + 1 } else { y };
-    format!("{y:04}-{m:02}-{d:02} {:02}:{:02} UTC", rem / 3600, rem % 3600 / 60)
+    format!(
+        "{y:04}-{m:02}-{d:02} {:02}:{:02} UTC",
+        rem / 3600,
+        rem % 3600 / 60
+    )
 }
 
 /// Whether a login from `ip` may resume a session: not a loopback, unspecified or unparsable

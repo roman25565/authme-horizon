@@ -25,7 +25,11 @@ pub struct Cost {
 
 impl Default for Cost {
     fn default() -> Self {
-        Self { log_n: 15, r: 8, p: 3 }
+        Self {
+            log_n: 15,
+            r: 8,
+            p: 3,
+        }
     }
 }
 
@@ -83,7 +87,10 @@ fn derive(password: &[u8], salt: &[u8], cost: Cost, len: usize) -> Result<Vec<u8
 /// Verifies `password` against `stored` (scrypt or AuthMe's SHA256). An unknown or broken
 /// format never verifies.
 pub fn verify(password: &str, stored: &str, cost: Cost) -> Verified {
-    let no = Verified { ok: false, needs_rehash: false };
+    let no = Verified {
+        ok: false,
+        needs_rehash: false,
+    };
     if let Some(rest) = stored.strip_prefix("$scrypt$") {
         let parts: Vec<&str> = rest.split('$').collect();
         let [params, salt, expected] = parts[..] else {
@@ -118,13 +125,20 @@ pub fn verify(password: &str, stored: &str, cost: Cost) -> Verified {
             .as_bytes()
             .ct_eq(expected.to_ascii_lowercase().as_bytes())
             .into();
-        return Verified { ok, needs_rehash: ok };
+        return Verified {
+            ok,
+            needs_rehash: ok,
+        };
     }
     no
 }
 
 fn parse_params(s: &str) -> Option<Cost> {
-    let mut cost = Cost { log_n: 0, r: 0, p: 0 };
+    let mut cost = Cost {
+        log_n: 0,
+        r: 0,
+        p: 0,
+    };
     for part in s.split(',') {
         let (k, v) = part.split_once('=')?;
         match k {
@@ -135,7 +149,12 @@ fn parse_params(s: &str) -> Option<Cost> {
         }
     }
     // Refuse costs a forged file could use to exhaust memory or time.
-    (cost.log_n >= 10 && cost.log_n <= 20 && cost.r >= 1 && cost.r <= 32 && cost.p >= 1 && cost.p <= 16)
+    (cost.log_n >= 10
+        && cost.log_n <= 20
+        && cost.r >= 1
+        && cost.r <= 32
+        && cost.p >= 1
+        && cost.p <= 16)
         .then_some(cost)
 }
 
@@ -144,27 +163,50 @@ mod tests {
     use super::*;
 
     fn cheap() -> Cost {
-        Cost { log_n: 14, r: 8, p: 1 }
+        Cost {
+            log_n: 14,
+            r: 8,
+            p: 1,
+        }
     }
 
     #[test]
     fn scrypt_round_trip() {
         let h = hash("correct horse", cheap()).unwrap();
         assert!(h.starts_with("$scrypt$ln=14,r=8,p=1$"));
-        assert_eq!(verify("correct horse", &h, cheap()), Verified { ok: true, needs_rehash: false });
+        assert_eq!(
+            verify("correct horse", &h, cheap()),
+            Verified {
+                ok: true,
+                needs_rehash: false
+            }
+        );
         assert!(!verify("wrong horse", &h, cheap()).ok);
         assert!(!verify("", &h, cheap()).ok);
     }
 
     #[test]
     fn salts_differ() {
-        assert_ne!(hash("same", cheap()).unwrap(), hash("same", cheap()).unwrap());
+        assert_ne!(
+            hash("same", cheap()).unwrap(),
+            hash("same", cheap()).unwrap()
+        );
     }
 
     #[test]
     fn known_scrypt_vector() {
         // RFC 7914 test vector 2: P="password", S="NaCl", N=1024, r=8, p=16, 64 bytes.
-        let out = derive(b"password", b"NaCl", Cost { log_n: 10, r: 8, p: 16 }, 64).unwrap();
+        let out = derive(
+            b"password",
+            b"NaCl",
+            Cost {
+                log_n: 10,
+                r: 8,
+                p: 16,
+            },
+            64,
+        )
+        .unwrap();
         assert_eq!(
             hex::encode(out),
             "fdbabe1c9d3472007856e7190d01e9fe7c6ad7cbc8237830e77376634b373162\
@@ -186,13 +228,26 @@ mod tests {
         let inner = hex::encode(Sha256::digest(b"secret"));
         let outer = hex::encode(Sha256::digest(format!("{inner}{salt}").as_bytes()));
         let stored = format!("$SHA${salt}${outer}");
-        assert_eq!(verify("secret", &stored, cheap()), Verified { ok: true, needs_rehash: true });
+        assert_eq!(
+            verify("secret", &stored, cheap()),
+            Verified {
+                ok: true,
+                needs_rehash: true
+            }
+        );
         assert!(!verify("Secret", &stored, cheap()).ok);
     }
 
     #[test]
     fn garbage_never_verifies() {
-        for s in ["", "plain", "$scrypt$", "$scrypt$ln=99,r=8,p=1$AA$AA", "$SHA$", "$2y$10$abc"] {
+        for s in [
+            "",
+            "plain",
+            "$scrypt$",
+            "$scrypt$ln=99,r=8,p=1$AA$AA",
+            "$SHA$",
+            "$2y$10$abc",
+        ] {
             assert!(!verify("x", s, cheap()).ok, "{s}");
         }
     }

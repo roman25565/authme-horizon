@@ -37,7 +37,6 @@ pub enum Msg {
     NameCase,
     PlayerRegistered,
     LoggedOutByAdmin,
-    SessionResumed,
 }
 
 /// The languages the messages come in. A new one is a variant here, a code in `parse` and
@@ -92,7 +91,9 @@ impl Lang {
 fn uk(m: Msg) -> &'static str {
     use Msg::*;
     match m {
-        RegisterRequest => "Перш ніж почати гру, вам потрібно зареєструвати свій нікнейм! Введіть: /register <пароль> <повторПароля>",
+        RegisterRequest => {
+            "Перш ніж почати гру, вам потрібно зареєструвати свій нікнейм! Введіть: /register <пароль> <повторПароля>"
+        }
         LoginRequest => "Для авторизації введіть команду: /login <пароль>",
         RegisterUsage => "Синтаксис: /register <пароль> <повторПароля>",
         LoginUsage => "Синтаксис: /login <пароль>",
@@ -106,7 +107,9 @@ fn uk(m: Msg) -> &'static str {
         WrongPassword => "Невірний пароль!",
         WrongPasswordAttempts => "Невірний пароль! Залишилось спроб: {left}",
         PasswordMismatch => "Паролі не співпадають!",
-        PasswordName => "Не можна використовувати свій нікнейм у якості пароля! Будь ласка, виберіть щось інакше...",
+        PasswordName => {
+            "Не можна використовувати свій нікнейм у якості пароля! Будь ласка, виберіть щось інакше..."
+        }
         PasswordUnsafe => "Цей пароль надто простий! Будь ласка, придумайте інакший...",
         PasswordLength => "Пароль має бути від {min} до {max} символів.",
         PasswordCharacters => "Пароль не може містити пробілів і службових символів.",
@@ -122,10 +125,11 @@ fn uk(m: Msg) -> &'static str {
         Error => "[AuthMe] Помилка. Будь ласка, повідомте адміністратора!",
         NameCharacters => "Ваш нікнейм містить недопустимі символи! Дозволено: {valid}",
         NameLength => "Ваш нікнейм надто короткий або надто довгий! (від {min} до {max})",
-        NameCase => "Регістр у вашому нікнеймі відрізняється від регістру при реєстрації. Будь ласка, перезайдіть як {valid}",
+        NameCase => {
+            "Регістр у вашому нікнеймі відрізняється від регістру при реєстрації. Будь ласка, перезайдіть як {valid}"
+        }
         PlayerRegistered => "Гравець {name} щойно зареєструвався!",
         LoggedOutByAdmin => "Адміністратор змінив ваш акаунт; будь ласка, авторизуйтесь знову!",
-        SessionResumed => "Сесію відновлено: ви авторизовані автоматично (та сама IP-адреса).",
     }
 }
 
@@ -156,7 +160,9 @@ fn en(m: Msg) -> &'static str {
         NotLoggedIn => "You're not logged in!",
         DeniedCommand => "In order to use this command you must be authenticated!",
         DeniedChat => "In order to chat you must be authenticated!",
-        Timeout => "Login timeout exceeded, you have been kicked from the server, please try again!",
+        Timeout => {
+            "Login timeout exceeded, you have been kicked from the server, please try again!"
+        }
         TooManyAttempts => "Too many wrong passwords. Try again later.",
         Busy => "Please wait, your last request is still being processed...",
         Error => "[AuthMe] An unexpected error occurred, please contact an administrator!",
@@ -165,6 +171,5 @@ fn en(m: Msg) -> &'static str {
         NameCase => "You should join using username {valid}",
         PlayerRegistered => "{name} has just registered!",
         LoggedOutByAdmin => "An admin changed your account; please log in again!",
-        SessionResumed => "Session resumed: logged in automatically (same IP address).",
     }
 }

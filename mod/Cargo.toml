@@ -1,0 +1,24 @@
+[package]
+name = "authme"
+version = "0.5.1"
+edition = "2024"
+publish = false
+license = "GPL-3.0-or-later"
+description = "AuthMe for Horizon: whitelist + per-player key + device binding"
+
+[dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+# The pins below are the versions the old build used from Horizon's Cargo.lock. Run
+# `horizon-launcher native-lock <mod>` to generate Cargo.lock before building.
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+toml = "=1.1.6"
+log = "=0.4.34"
+libc = "=0.2.190"
+# Not used directly: the game builds indexmap with serde, and the mod's graph must match it
+# (as in bettercombat).
+indexmap = { version = "=2.14.2", features = ["serde"] }
+sha2 = "=0.10.9"
+hex = "=0.4.3"
+subtle = "=2.6.1"
+getrandom = "=0.3.4"
