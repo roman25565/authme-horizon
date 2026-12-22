@@ -43,7 +43,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Instant;
 
 /// The one payload: client to server, sent once per join.
-pub const HELLO: &str = "authme:hello";
+pub const HELLO: &str = "hub_authme:hello";
 /// `[PROTOCOL][key: KEY_LEN ASCII bytes][device hash: 32 bytes]`.
 pub const PROTOCOL: u8 = 1;
 pub const HELLO_LEN: usize = 1 + crypto::KEY_LEN + 32;
@@ -54,7 +54,7 @@ pub const HELLO_LEN: usize = 1 + crypto::KEY_LEN + 32;
 const TICK_EVERY: u32 = 4;
 
 /// The kind id of the `/authme` argument (`register_command_argument("args", ...)`).
-const ARGS_KIND: &str = "authme:args";
+const ARGS_KIND: &str = "hub_authme:args";
 
 /// A hello that came in, checked at the next server tick: who sent it, SHA-256 (hex) of the
 /// key (the key itself is dropped in the handler), the device hash (hex) and how many ticks it
@@ -499,7 +499,7 @@ impl mod_api::Hooks for Mod {
             event.commands.push(Command::op(word, level));
             event
                 .commands
-                .push(Command::op(&format!("{word} <args:authme:args>"), level));
+                .push(Command::op(&format!("{word} <args:{ARGS_KIND}>"), level));
         }
     }
 
