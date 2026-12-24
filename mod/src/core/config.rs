@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
-pub struct Config {
+pub struct AuthConfig {
     /// `uk` (Ukrainian, the default) or `en`: the language players read until their client's
     /// language is known, and of the console's lines.
     pub language: String,
@@ -34,7 +34,7 @@ pub struct Config {
     pub allow_minutes: u32,
 }
 
-impl Default for Config {
+impl Default for AuthConfig {
     fn default() -> Self {
         Self {
             language: "uk".into(),
@@ -51,9 +51,9 @@ impl Default for Config {
     }
 }
 
-impl Config {
+impl AuthConfig {
     pub fn parse(text: &str) -> Result<Self, String> {
-        let mut c: Config = toml::from_str(text).map_err(|e| e.to_string())?;
+        let mut c: AuthConfig = toml::from_str(text).map_err(|e| e.to_string())?;
         c.admin_level = c.admin_level.clamp(1, 4);
         c.allowed_movement_radius = c.allowed_movement_radius.clamp(0.0, 64.0);
         if c.mode != "device" && c.mode != "key" {

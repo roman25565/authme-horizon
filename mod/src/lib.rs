@@ -172,7 +172,7 @@ fn config_dir(host: &dyn mod_api::Host) -> std::path::PathBuf {
 fn admin_level(host: &dyn mod_api::Host) -> u8 {
     std::fs::read_to_string(config_dir(host).join("config.toml"))
         .ok()
-        .and_then(|t| crate::core::config::Config::parse(&t).ok())
+        .and_then(|t| crate::core::config::AuthConfig::parse(&t).ok())
         .unwrap_or_default()
         .admin_level
 }
@@ -316,7 +316,7 @@ impl Mod {
                         }
                     }
                 }
-                Effect::Command(c) => {
+                Effect::Run(c) => {
                     lock(&self.commands).push(c);
                     self.pending.store(true, Ordering::Relaxed);
                 }

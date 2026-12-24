@@ -1,6 +1,6 @@
 # AuthMe (device + key)
 
-A native mod for [Horizon](https://playhorizon.dev) (Minecraft: Java Edition 26.3 in Rust), built for Horizon Nightly 2026-12-06 (`11cd443`), mod API 0.2. Mod id: `hub_authme`, version 0.6.0 (it was `authme` up to 0.5.1; the registry id `authme` belongs to another project, so 0.6.0 is the same mod under a new id: server and clients must update together, the server keeps its data in `config/authme/`).
+A native mod for [Horizon](https://playhorizon.dev) (Minecraft: Java Edition 26.4.1 in Rust), built against Horizon `fe2aeab` using only the mod API, so it fits later builds (checked on Nightly 2026-12-24, `ee172b7`), mod API 0.2. Mod id: `hub_authme`, version 0.6.1 (it was `authme` up to 0.5.1; the registry id `authme` belongs to another project, so 0.6.0 is the same mod under a new id: server and clients must update together, the server keeps its data in `config/authme/`).
 
 Access control for a Horizon server, grown out of a port of [AuthMeReloaded](https://github.com/AuthMe/AuthMeReloaded) (GPL-3.0, the AuthMe team); passwords were replaced by device binding. Not related to the Auth Me account-switcher mod.
 
@@ -24,10 +24,10 @@ GPL-3.0-only, as AuthMeReloaded.
 
 ## Install
 
-From the release page: put `hub_authme-0.6.0.hmod` in your instance's `horizon-native-mods` folder, enable it in `horizon-mods.txt` (`mod.hub_authme:true`) and build with the Horizon Launcher:
+From the release page: put `hub_authme-0.6.1.hmod` in your instance's `horizon-native-mods` folder, enable it in `horizon-mods.txt` (`mod.hub_authme:true`) and build with the Horizon Launcher:
 
 ```sh
-horizon-launcher native-build --instance <instance> --version nightly-2026-12-06-11cd443 --trust-native-code
+horizon-launcher native-build --instance <instance> --version nightly-2026-12-24-ee172b7 --trust-native-code
 ```
 
 Native mods run unsandboxed, with your account's permissions: read the source first.

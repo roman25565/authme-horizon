@@ -2,7 +2,7 @@
 //! with no game types, so it is tested on its own (`core-tests/`). The game glue (`lib.rs`)
 //! feeds it the hooks and carries out the [`Effect`]s it returns.
 
-use super::config::Config;
+use super::config::AuthConfig;
 use super::hash::{self, Cost};
 use super::messages::{Lang, Msg};
 use super::store::{self, Account, Accounts, Limbo, uuid_key};
@@ -31,7 +31,7 @@ pub enum Effect {
     /// A line on the server console (and the log).
     Console(String),
     /// A command run as the server, at the next server tick.
-    Command(String),
+    Run(String),
 }
 
 /// A player on the server, as the server tick sees them.
@@ -204,7 +204,7 @@ struct Session {
 
 pub struct Auth {
     dir: PathBuf,
-    pub config: Config,
+    pub config: AuthConfig,
     lang: Lang,
     accounts: Accounts,
     limbo: Limbo,
@@ -262,7 +262,7 @@ impl Auth {
     pub fn open(dir: &Path) -> (Self, Vec<Effect>) {
         let mut auth = Auth {
             dir: dir.to_owned(),
-            config: Config::default(),
+            config: AuthConfig::default(),
             lang: Lang::new("en"),
             accounts: Accounts::default(),
             limbo: Limbo::default(),
@@ -284,7 +284,7 @@ impl Auth {
         let mut out = Vec::new();
         let config_path = self.dir.join("config.toml");
         match std::fs::read_to_string(&config_path) {
-            Ok(text) => match Config::parse(&text) {
+            Ok(text) => match AuthConfig::parse(&text) {
                 Ok(c) => self.config = c,
                 Err(e) => out.push(Effect::Console(format!(
                     "[AuthMe] {}: {e}; keeping the previous settings",
@@ -513,14 +513,14 @@ impl Auth {
             return;
         }
         if let Some(mode) = self.limbo.game_modes.remove(&uuid_key(uuid)) {
-            out.push(Effect::Command(format!(
+            out.push(Effect::Run(format!(
                 "gamemode {} {name}",
                 mode_name(mode)
             )));
             self.save_limbo(out);
         }
         if self.config.apply_blindness {
-            out.push(Effect::Command(format!(
+            out.push(Effect::Run(format!(
                 "effect clear {name} minecraft:blindness"
             )));
         }
@@ -562,7 +562,7 @@ impl Auth {
         if !self.sessions.contains_key(&uuid) {
             // Joined before the mod could see it: treat as a fresh join.
             let mut out = self.joined(uuid, name);
-            out.retain(|e| matches!(e, Effect::Command(_)));
+            out.retain(|e| matches!(e, Effect::Run(_)));
             self.deferred.extend(out);
         }
         let ours = |list: &[&str]| list.contains(&bare.as_str());
@@ -1049,7 +1049,7 @@ impl Auth {
         }
         s.kicked = true;
         let reason: String = reason.chars().filter(|c| !c.is_control()).collect();
-        vec![Effect::Command(format!("kick {} {reason}", s.name))]
+        vec![Effect::Run(format!("kick {} {reason}", s.name))]
     }
 
     // ---- every tick ------------------------------------------------------------------------
@@ -1120,18 +1120,18 @@ impl Auth {
                         }
                     }
                     if p.game_mode != 3 {
-                        out.push(Effect::Command(format!("gamemode spectator {name}")));
+                        out.push(Effect::Run(format!("gamemode spectator {name}")));
                     }
                 }
                 if c.apply_blindness {
-                    out.push(Effect::Command(format!(
+                    out.push(Effect::Run(format!(
                         "effect give {name} minecraft:blindness infinite 0 true"
                     )));
                 }
                 continue;
             }
             if c.limbo_spectator && p.game_mode != 3 {
-                out.push(Effect::Command(format!("gamemode spectator {name}")));
+                out.push(Effect::Run(format!("gamemode spectator {name}")));
             }
             if c.freeze
                 && let Some((dim, [x, y, z])) = &s.anchor
@@ -1140,7 +1140,7 @@ impl Auth {
                 let far = (px - x).powi(2) + (py - y).powi(2) + (pz - z).powi(2)
                     > c.allowed_movement_radius.powi(2);
                 if (far || *dim != p.dimension) && safe_dimension(dim) {
-                    out.push(Effect::Command(format!(
+                    out.push(Effect::Run(format!(
                         "execute in {dim} run tp {name} {x:.3} {y:.3} {z:.3}"
                     )));
                 }

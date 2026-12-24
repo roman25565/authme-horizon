@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "made_for": "11cd4438f756aa5ed1fb90802dfde0cf7a9e38be",
+  "made_for": "fe2aeab55844548807f4d4569ef6d4eae54906b1",
   "entries": [
     {
       "id": "capability:registries",
@@ -57,10 +57,6 @@
     {
       "id": "handle:CommandSuggestion::new",
       "hash": "677e48b44894cf6e5827d8a33110775e"
-    },
-    {
-      "id": "handle:Config::new",
-      "hash": "db1e336fd4d5aeaa7e3e06a534f7f90d"
     },
     {
       "id": "handle:DamageContainer::new",
@@ -311,6 +307,10 @@
       "hash": "3646b15a960b24e7775b45a1f1374672"
     },
     {
+      "id": "handle:command::CommandInvocation::player",
+      "hash": "61f2178537dc617f2ac158e451554a1a"
+    },
+    {
       "id": "handle:item::item_stack::ItemStack::count",
       "hash": "44a5eeef4eb43254daba1f039a9538ef"
     },
@@ -345,6 +345,10 @@
     {
       "id": "handle:text::Text::new",
       "hash": "cfec9783240b723d6dcff395c39e5004"
+    },
+    {
+      "id": "handle:text::Text::plain",
+      "hash": "45d54a73343ee9769940cf72e70a377d"
     },
     {
       "id": "handle:text::Text::with_style",
@@ -901,6 +905,13 @@
       ]
     },
     {
+      "id": "method:prelude::ItemsClientHost::give_stack",
+      "hash": "5d75646d9e8fc5c12552efdb97465de1",
+      "reached_from": [
+        "trait:ClientHost"
+      ]
+    },
+    {
       "id": "method:prelude::NetworkClientHost::disconnect",
       "hash": "ba5103fa79398a203ae104a2539d7d2f",
       "reached_from": [
@@ -912,6 +923,15 @@
       "hash": "2591eb7b1fc8871748b3ba72b88504d9",
       "reached_from": [
         "trait:ClientHost"
+      ]
+    },
+    {
+      "id": "method:prelude::PlayersHost::acting_player",
+      "hash": "efb6fdeee914ea56de4c49cec85a1d52",
+      "reached_from": [
+        "trait:ClientHost",
+        "trait:Host",
+        "trait:ServerHost"
       ]
     },
     {
@@ -1031,6 +1051,10 @@
     {
       "id": "trait:prelude::EntitiesHost",
       "hash": "e2cde1a0bfba965c2c15677b5bc613cc"
+    },
+    {
+      "id": "trait:prelude::ItemsClientHost",
+      "hash": "61a7d7c2aae004ff03e2ad1c845b864d"
     },
     {
       "id": "trait:prelude::NetworkClientHost",
@@ -1291,18 +1315,15 @@
         "Eq",
         "PartialEq"
       ],
-      "built": "full",
-      "fields_hash": "925cae74d5dd5778ca4b66efd5cf2f75",
-      "fields": [
-        "usage",
-        "level",
-        "denied"
-      ],
-      "built_at": "src/core/auth.rs:516"
+      "built": "none"
     },
     {
       "id": "type:Command.level",
       "hash": "af670ee1167abbfb1e5303cf1109a5cf"
+    },
+    {
+      "id": "type:Command.secret",
+      "hash": "a7b906eaf9d1167182069eaa4ab3bd22"
     },
     {
       "id": "type:CommandArgumentError",
@@ -1372,45 +1393,6 @@
       "impls": [
         "From<&item::item_stack::Components>",
         "TryFrom<Tag>"
-      ]
-    },
-    {
-      "id": "type:Config",
-      "hash": "af9ca6ca069faa7a811f2bd91230fdc1",
-      "impls": [
-        "Clone",
-        "Debug",
-        "Eq",
-        "PartialEq"
-      ],
-      "built": "full",
-      "fields_hash": "8f3d4e171af7ebc90ab6a914fa528f1d",
-      "fields": [
-        "mod_id",
-        "kind",
-        "file",
-        "default"
-      ],
-      "built_at": "src/core/config.rs:39"
-    },
-    {
-      "id": "type:Config.default",
-      "hash": "c450efe3d437b2eb4d8b09d378e512e9"
-    },
-    {
-      "id": "type:Config.kind",
-      "hash": "008aabeab61175fc0df4bfd31223f311"
-    },
-    {
-      "id": "type:ConfigKind",
-      "hash": "6fa6b9ef5c0ec4cda16800c710d41145",
-      "impls": [
-        "Clone",
-        "Copy",
-        "Debug",
-        "Eq",
-        "Hash",
-        "PartialEq"
       ]
     },
     {
@@ -1643,6 +1625,7 @@
         "Debug",
         "Display",
         "Eq",
+        "Hash",
         "JavaKey",
         "Ord",
         "PartialEq",
@@ -2016,7 +1999,7 @@
     },
     {
       "id": "type:PayloadSendError",
-      "hash": "7b351b73e524cc134e783efb714deb4f",
+      "hash": "3c608ffd702b81b014269358f0464898",
       "impls": [
         "Clone",
         "Debug",
@@ -2538,6 +2521,10 @@
       "hash": "1c4ac8851ea209a189241b34e31dd4e5"
     },
     {
+      "id": "type:command::CommandInvocation.entity",
+      "hash": "16746eca00997bab81a0845f1cb3270a"
+    },
+    {
       "id": "type:command::CommandInvocation.literals",
       "hash": "e331de345976bca096423bdd33236178"
     },
@@ -2573,6 +2560,20 @@
         "Debug",
         "Eq",
         "PartialEq"
+      ]
+    },
+    {
+      "id": "type:item::item_stack::CreativeGiveError",
+      "hash": "6fa6b9ef5c0ec4cda16800c710d41145",
+      "impls": [
+        "Clone",
+        "Debug",
+        "Display",
+        "Eq",
+        "Error",
+        "From<item::item_stack::StackWriteError>",
+        "PartialEq",
+        "backend::NoBackend"
       ]
     },
     {
