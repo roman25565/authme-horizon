@@ -1,0 +1,47 @@
+# Build proof: hub_authme 0.6.1
+date: 2026-12-24T22:10:34Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+launcher: horizon-launcher 0.2.125
+source: https://github.com/roman25565/authme-horizon at v0.6.1 (080bc69c524cdc6ca280b6f56fe29e20b88fd033)
+Note: switching to '080bc69c524cdc6ca280b6f56fe29e20b88fd033'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+game = "26.4.1"
+horizon = "fe2aeab55844548807f4d4569ef6d4eae54906b1"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+--- cargo horizon-mod build (in mod/)
+SDK fe2aeab (build fe2aeab55844548807f4d4569ef6d4eae54906b1) in ./.horizon/sdk
+Built ./target/horizon-mod/hub_authme.hmod
+Nightly compatibility: portable. Carries forward automatically across Nightlies while the API items it uses stay unchanged. No daily rebuild needed.
+Built native library /home/horizon/proof/hub_authme-0.6.1/src/mod/target/horizon-mod/native/fe2aeab55844/libhub_authme.so
+Build log: ./target/horizon-mod/native/fe2aeab55844/build.log
+exit 0
+built   ad975912e246f63731cfd2a4ad1200a328826616f792c1e5a93b7595a4c0db36
+release ad975912e246f63731cfd2a4ad1200a328826616f792c1e5a93b7595a4c0db36 (hub_authme-0.6.1.hmod)
+MATCH: the release file is byte for byte the package built from the tag
+--- cargo horizon-mod check <release file>
+hub_authme 0.6.1 (native-mod, format native-1/fe2aeab55844548807f4d4569ef6d4eae54906b1/4b21053b491513f3991272cca1898e39889de06c, for 26.4.1)
+  131536 bytes, SHA-256 ad975912e246f63731cfd2a4ad1200a328826616f792c1e5a93b7595a4c0db36, unsigned
+  native source: unsandboxed; not executed by the registry check. Compile and test against the exact pinned Horizon and Mixins revisions before review.
+Nightly compatibility: portable. Carries forward automatically across Nightlies while the API items it uses stay unchanged. No daily rebuild needed.
+--- horizon-launcher native-build (client, nightly-2026-12-24-ee172b7, launcher 0.2.125)
+hub_authme.hmod
+Checking 1 mod
+Up to date (no build needed) (optimized)
+native-ee172b7-23f3c40ee3b3 built and selected for its instance.
+exit 0
